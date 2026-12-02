@@ -221,6 +221,9 @@ main {
 .chart-ro .d { font-family: var(--display); font-stretch: 120%; font-weight: 280; font-size: clamp(28px, 2.2vw + 10px, 52px); line-height: 1; letter-spacing: -.02em; }
 .chart-ro .r { font-size: .88em; color: var(--ink-2); }
 .chart-ro .r b { color: var(--ink); font-weight: 600; }
+.chart-ro .rr { color: var(--ink); font-size: .98em; margin-top: 2px; }
+.ln.ink { stroke: var(--ink); stroke-width: 1.7; }
+.dot.ink { fill: var(--ink); }
 
 /* controls */
 .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
@@ -480,6 +483,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .nw { white-space: nowrap; }
 .chart-ro { text-shadow: 0 0 8px var(--bg), 0 0 3px var(--bg); }
 .chart-ro.tr { left: auto; right: 16px; top: 2px; justify-items: end; text-align: right; }
+.chart-ro.tr.tl { left: 56px; right: auto; justify-items: start; text-align: left; }
 
 /* words on the chart: chips, callouts, brackets */
 .chips { position: absolute; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: calc(100% - 90px); pointer-events: none; }
@@ -668,13 +672,13 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
   <div class="stage-top">
     <h2 class="headline"><span class="chap">02</span>The inflation risk still dominates</h2>
     <div class="controls">
-      <div class="legend"><span><i class="lk k-teal"></i>Core PCE</span><span><i class="lk k-ctx"></i>PCE</span><span><i class="lk k-coral"></i>Unemployment</span></div>
+      <div class="legend"><span><i class="lk k-teal"></i>Core PCE</span><span><i class="lk k-ctx"></i>PCE</span><span><i class="lk k-ink"></i>Fed funds</span><span><i class="lk k-coral"></i>Unemployment</span></div>
       <div class="seg" id="mRange" role="group" aria-label="Time range"><button type="button" data-v="36" aria-pressed="false">3Y</button><button type="button" data-v="60" aria-pressed="true">5Y</button><button type="button" data-v="120" aria-pressed="false">10Y</button><button type="button" data-v="all" aria-pressed="false">Since 2000</button></div>
     </div>
   </div>
   <div class="chart-wrap fill">
     <div class="chart fill" id="mChart"></div>
-    <div class="chart-ro tr"><span class="d" id="mDate">Oct 2026</span><span class="r"><b id="mCore">3.3%</b> core PCE · <b id="mUn">4.1%</b> unemployment · <b id="mFF">3.75%–4.00%</b> fed funds</span></div>
+    <div class="chart-ro tr"><span class="d" id="mDate">Oct 2026</span><span class="r"><b id="mCore">3.3%</b> core PCE · <b id="mUn">4.1%</b> unemployment · <b id="mFF">3.75%–4.00%</b> fed funds</span><span class="r rr">Real policy rate <b id="mReal">0.0%</b> on PCE · <b id="mRealC">+0.6%</b> on core</span></div>
     <div class="chart-tools"><button class="tbl-btn" type="button">Data</button></div>
     <div class="tbl overlay-tbl" hidden></div>
   </div>
@@ -863,6 +867,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <li>Chart series come from FRED, Federal Reserve Bank of St. Louis, retrieved December 2, 2026. Markets data run through Dec 1 (Treasury yields through Nov 30, the dollar index through Nov 27).</li>
         <li>Year over year is the 12-month percent change in a price index; month over month is the 1-month change.</li>
         <li>October 2025 household-survey data were not collected during the federal government shutdown, so that month is blank.</li>
+        <li>Real policy rate (02): fed funds target midpoint minus 12-month PCE inflation, headline and core.</li>
         <li>Markets (05): 10-year breakeven = nominal − real (TIPS) yield; stocks rebased to Oct 28 = 100; ICE BofA option-adjusted spreads in basis points.</li>
         <li>Taylor rule (08): i = r̄ + π + 0.5(π − 2) + n̄Ỹ = (r̄ − 1%) + 1.5π + n̄Ỹ. With Taylor's (1993) r̄ = π̄ = 2% and n̄ = 0.5 this is i = 1% + 1.5π + 0.5Ỹ; n̄ = 1.0 gives the balanced-approach rule. Ỹ is the output gap, 100 × (real GDP ÷ CBO real potential GDP − 1); each quarter's gap applies to its three months, and the latest inflation and output gap carry forward to the current month. The FOMC option sets r̄ = 1.2% (September longer-run fed funds median of 3.2%, minus 2%). Gradual: ρ × today's midpoint + (1 − ρ) × rule.</li>
         <li>Projections (09): FOMC September medians; fed funds at year-end. December's step on the rate charts is our proposal (or the pause alternative), placed at the December meeting.</li>
@@ -1905,19 +1910,27 @@ function initCover(sc) {
 function initMandate(sc) {
   const tEnd = lastPt(S.unrate).t, slider = $('#mSlider'), ticks = $('#mTicks');
   let win = [tEnd - 59, tEnd], lastT = null;
+  // fed funds target midpoint by month (mid-month), for the policy-rate line and the real policy rate
+  const T_FF0 = M(1999, 1), ffM = [];
+  for (let t = T_FF0; t <= Math.floor(FF_END_X * 12 + 1e-6); t++) { const f = ffAt((t + 0.5) / 12); ffM.push({ t, v: f ? (f.lo + f.hi) / 2 : null }); }
+  const ffMid = t => { const p = ffM[t - T_FF0]; return p ? p.v : null; };
+  // inflation at month t; after the latest print the latest value carries forward, flagged with its month
+  const infl = (s, t) => { const v = at(s, t), lp = lastPt(s); return v == null && t > lp.t ? { v: lp.v, note: ' (' + MON[lp.t % 12] + ')' } : { v, note: '' }; };
   const read = t => {
     $('#mDate').textContent = fmtT(t);
-    let cv = at(S.coreY, t), note = '';
-    const lp = lastPt(S.coreY);
-    if (cv == null && t > lp.t) { cv = lp.v; note = ' (' + MON[lp.t % 12] + ')'; }
-    $('#mCore').textContent = pctF(cv) + note;
+    const c = infl(S.coreY, t), h = infl(S.pceY, t), mid = ffMid(t);
+    $('#mCore').textContent = pctF(c.v) + c.note;
     const u = at(S.unrate, t); $('#mUn').textContent = u == null ? 'n/a' : fx(u) + '%';
     const f = ffAt((t + 0.5) / 12); $('#mFF').textContent = f ? rng(f.lo, f.hi) : 'n/a';
+    // real policy rate: the policy rate minus inflation
+    $('#mReal').textContent = mid == null || h.v == null ? 'n/a' : sgn(mid - h.v, 1) + '%';
+    $('#mRealC').textContent = mid == null || c.v == null ? 'n/a' : sgn(mid - c.v, 1) + '%';
   };
   const cL = lastPt(S.coreY), uL = lastPt(S.unrate);
   const ch = reg('mandate', LineChart($('#mChart'), {
     series: [{ name: 'Core PCE inflation, y/y', short: 'Core PCE', cls: 'teal', role: 'primary', data: S.coreY },
       { name: 'PCE inflation, y/y', short: 'PCE', cls: 'ctx', role: 'context', data: S.pceY },
+      { name: 'Fed funds target, midpoint', short: 'Fed funds', cls: 'ink', role: 'context', data: ffM },
       { name: 'Unemployment rate', short: 'Unemployment', cls: 'coral', role: 'primary', data: S.unrate }],
     refs: [{ v: 2, label: '2% inflation target' }],
     win, fmt: pct1, endLabels: true, endNames: true, endPad: 124, notes: SHUTDOWN, gaps: true,
@@ -1925,7 +1938,7 @@ function initMandate(sc) {
     callouts: () => [{ t: uL.t, v: uL.v, text: 'Jobs: near maximum employment', sub: 'FOMC long-run estimate ' + SEP.unLR.toFixed(1) + '%', anchor: 'end',
       at: [[uL.t - 2, uL.v + 1.0], [uL.t - 2, uL.v + 1.5], [uL.t - 8, uL.v + 0.8], [uL.t - 2, uL.v + 2.2]] }],
     avoid: () => [$('#mandate .chart-ro.tr')],
-    aria: 'Core and headline PCE inflation and the unemployment rate on one chart, with the 2% inflation target and the 4.2% long-run unemployment rate.',
+    aria: 'Core and headline PCE inflation, the fed funds target midpoint and the unemployment rate on one chart, with the 2% inflation target. Headline PCE inflation has risen to about the level of the fed funds rate.',
     onCursor: t => read(t)
   }));
   const buildTicks = () => {
@@ -1946,10 +1959,14 @@ function initMandate(sc) {
     end: () => { lastT = null; slider.value = tEnd; ch.setReveal(null); ch.setCursor(tEnd); read(tEnd); }
   });
   slider.addEventListener('input', () => { pl.stop(false); const t = +slider.value; if (t >= tEnd) { ch.setReveal(null); ch.setCursor(t); read(t); } else reveal(t); });
-  segBind($('#mRange'), v => { pl.stop(false); win = v === 'all' ? [M(2000, 1), tEnd] : [tEnd - (+v) + 1, tEnd]; ch.intro = !reduceMotion; ch.setWindow(win); setSlider(); read(tEnd); });
+  segBind($('#mRange'), v => {
+    pl.stop(false); win = v === 'all' ? [M(2000, 1), tEnd] : [tEnd - (+v) + 1, tEnd];
+    $('#mandate .chart-ro').classList.toggle('tl', v === 'all');   // since 2000 the 2020 unemployment spike fills the top right
+    ch.intro = !reduceMotion; ch.setWindow(win); setSlider(); read(tEnd);
+  });
   if ('ResizeObserver' in window) new ResizeObserver(buildTicks).observe(ticks);
   setSlider(); read(tEnd);
-  tableOverlay(sc.querySelector('.chart-wrap'), () => { const rows = []; for (let t = win[1]; t >= win[0]; t--) { const a = at(S.coreY, t), b = at(S.pceY, t), u = at(S.unrate, t); rows.push([fmtT(t), a == null ? '—' : a.toFixed(2) + '%', b == null ? '—' : b.toFixed(2) + '%', u == null ? '—' : u.toFixed(1) + '%']); } return { cols: ['Month', 'Core PCE', 'PCE', 'Unemployment'], rows }; });
+  tableOverlay(sc.querySelector('.chart-wrap'), () => { const rows = []; for (let t = win[1]; t >= win[0]; t--) { const a = at(S.coreY, t), b = at(S.pceY, t), u = at(S.unrate, t), m = ffMid(t); rows.push([fmtT(t), a == null ? '—' : a.toFixed(2) + '%', b == null ? '—' : b.toFixed(2) + '%', m == null ? '—' : m.toFixed(3) + '%', u == null ? '—' : u.toFixed(1) + '%']); } return { cols: ['Month', 'Core PCE', 'PCE', 'Fed funds midpoint', 'Unemployment'], rows }; });
 }
 
 function initDecision(sc) {
