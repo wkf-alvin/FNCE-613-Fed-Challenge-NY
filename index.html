@@ -809,18 +809,13 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <span class="ro-lbl" id="tyLbl">Taylor (1993) rule, today</span>
         <span class="ro-big" id="tyBig">6.85%</span>
         <span class="ro-line" id="tyGap"><b>+298 bp</b> vs. today's 3.875%</span>
-        <span class="ro-line" id="tySmooth"><b>4.32%</b> moving gradually</span>
       </div>
       <div class="calc">
         <div class="row"><label for="tyR">Neutral real rate, r̄</label><output id="tyRv" for="tyR">2.0%</output></div>
         <input type="range" id="tyR" min="0" max="2.5" step="0.1" value="2">
         <div class="seg sm" id="tyRset" role="group" aria-label="Neutral real rate preset"><button type="button" data-v="2" aria-pressed="true">2% · Taylor</button><button type="button" data-v="1.2" aria-pressed="false">1.2% · FOMC</button></div>
-        <div class="row"><label for="tyRho">Gradualism, ρ</label><output id="tyRhov" for="tyRho">0.85</output></div>
-        <input type="range" id="tyRho" min="0" max="0.95" step="0.05" value="0.85">
         <div class="controls">
-          <div class="seg" id="tyPi" role="group" aria-label="Inflation measure"><button type="button" data-v="core" aria-pressed="true">Core PCE</button><button type="button" data-v="headline" aria-pressed="false">Headline</button></div>
-          <div class="seg" id="tyRule" role="group" aria-label="Policy rule"><button type="button" data-v="0.5" aria-pressed="true">Taylor 1993</button><button type="button" data-v="1" aria-pressed="false">Balanced</button></div>
-        </div>
+          <div class="seg" id="tyPi" role="group" aria-label="Inflation measure"><button type="button" data-v="core" aria-pressed="true">Core PCE</button><button type="button" data-v="headline" aria-pressed="false">Headline</button></div>        </div>
       </div>
       <p class="formula" id="tyFormula"></p>
     </aside>
@@ -869,7 +864,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <li>October 2025 household-survey data were not collected during the federal government shutdown, so that month is blank.</li>
         <li>Real policy rate (02): fed funds target midpoint minus 12-month PCE inflation, headline and core.</li>
         <li>Markets (05): 10-year breakeven = nominal − real (TIPS) yield; stocks rebased to Oct 28 = 100; ICE BofA option-adjusted spreads in basis points.</li>
-        <li>Taylor rule (08): i = r̄ + π + 0.5(π − 2) + n̄Ỹ = (r̄ − 1%) + 1.5π + n̄Ỹ. With Taylor's (1993) r̄ = π̄ = 2% and n̄ = 0.5 this is i = 1% + 1.5π + 0.5Ỹ; n̄ = 1.0 gives the balanced-approach rule. Ỹ is the output gap, 100 × (real GDP ÷ CBO real potential GDP − 1); each quarter's gap applies to its three months, and the latest inflation and output gap carry forward to the current month. The FOMC option sets r̄ = 1.2% (September longer-run fed funds median of 3.2%, minus 2%). Gradual: ρ × today's midpoint + (1 − ρ) × rule.</li>
+        <li>Taylor rule (08): i = r̄ + π + 0.5(π − 2) + 0.5Ỹ = (r̄ − 1%) + 1.5π + 0.5Ỹ. With Taylor's (1993) r̄ = π̄ = 2% this is i = 1% + 1.5π + 0.5Ỹ. Ỹ is the output gap, 100 × (real GDP ÷ CBO real potential GDP − 1); each quarter's gap applies to its three months, and the latest inflation and output gap carry forward to the current month. The FOMC option sets r̄ = 1.2% (September longer-run fed funds median of 3.2%, minus 2%).</li>
         <li>Projections (09): FOMC September medians; fed funds at year-end. December's step on the rate charts is our proposal (or the pause alternative), placed at the December meeting.</li>
       </ul>
     </article>
@@ -2096,13 +2091,13 @@ function initAI(sc) {
 }
 
 function initTaylor(sc) {
-  // Taylor (1993): i = r̄ + π + 0.5(π − π̄) + n̄·Ỹ with π̄ = 2%, i.e. i = (r̄ − 1%) + 1.5π + n̄·Ỹ.
-  // With r̄ = 2% and n̄ = 0.5 that is i = 1% + 1.5π + 0.5Ỹ. Ỹ is the output gap against CBO potential GDP.
+  // The class rule, Taylor (1993): i = r̄ + π + 0.5(π − π̄) + 0.5Ỹ with π̄ = 2%, i.e. i = (r̄ − 1%) + 1.5π + 0.5Ỹ.
+  // With r̄ = 2% that is i = 1% + 1.5π + 0.5Ỹ. Ỹ is the output gap against CBO potential GDP.
   const rTaylor = 2, rFOMC = +(SEP.ffLR - 2).toFixed(1);
-  const st = { r: rTaylor, rho: 0.85, pi: 'core', n: 0.5 };
+  const st = { r: rTaylor, pi: 'core' };
   const curMid = (CUR.lo + CUR.hi) / 2;
   const piS = () => st.pi === 'core' ? S.coreY : S.pceY;
-  const rule = (pi, y) => (st.r - 1) + 1.5 * pi + st.n * y;
+  const rule = (pi, y) => (st.r - 1) + 1.5 * pi + 0.5 * y;
   const t0 = M(2021, 1), tFF = M(2026, 11);
   // monthly inputs through the current month; the latest inflation print and output gap are carried forward
   const inputs = t => { const s = piS(), lp = lastPt(s); return { p: t > lp.t ? lp.v : at(s, t), y: gapAt(t) }; };
@@ -2123,26 +2118,21 @@ function initTaylor(sc) {
   rSet[0].dataset.v = String(rTaylor); rSet[1].dataset.v = String(rFOMC); rSet[1].textContent = rFOMC.toFixed(1) + '% · FOMC';
   function update(redraw) {
     const lp = lastPt(piS()), pi = lp.v, y = gapAt(tFF);
-    const iStar = rule(pi, y), smooth = st.rho * curMid + (1 - st.rho) * iStar, move = smooth - curMid, steps = Math.round(move / 0.25);
+    const iStar = rule(pi, y);
     iStarNow = iStar;
-    $('#tyRv').textContent = st.r.toFixed(1) + '%'; $('#tyRhov').textContent = st.rho.toFixed(2);
+    $('#tyRv').textContent = st.r.toFixed(1) + '%';
     rSet.forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.v - st.r) < 1e-9)));
-    $('#tyLbl').textContent = (st.n === 0.5 ? 'Taylor (1993) rule' : 'Balanced-approach rule') + ', today';
     $('#tyBig').textContent = iStar.toFixed(2) + '%';
     const g = $('#tyGap'); g.replaceChildren(); H_('b', null, bp(iStar - curMid), g); g.append(" vs. today's 3.875%");
-    const stepTxt = steps === 0 ? 'no change' : steps === 1 ? 'one 25 bp hike' : steps > 1 ? steps + ' hikes' : steps === -1 ? 'one 25 bp cut' : (-steps) + ' cuts';
-    const sm = $('#tySmooth'); sm.replaceChildren(); H_('b', null, smooth.toFixed(2) + '%', sm); sm.append(' moving gradually ≈ ' + stepTxt);
     const c0 = st.r - 1;   // intercept: r̄ − 0.5 × π̄
-    $('#tyFormula').innerHTML = `i = ${k(c0)}% + 1.5π + ${k(st.n)}Ỹ<br>= <b>${k(c0)}</b> + 1.5 × <b>${pi.toFixed(2)}</b> + ${k(st.n)} × <b>${sg(y, 2)}</b> = <b>${iStar.toFixed(2)}%</b><br><span class="f-note">π ${st.pi === 'core' ? 'core PCE' : 'PCE'}, ${fmtT(lp.t)} · Ỹ output gap vs. CBO potential, ${qLbl(GAP_LAST_T)} · intercept = r̄ − 1%</span>`;
+    $('#tyFormula').innerHTML = `i = ${k(c0)}% + 1.5π + 0.5Ỹ<br>= <b>${k(c0)}</b> + 1.5 × <b>${pi.toFixed(2)}</b> + 0.5 × <b>${sg(y, 2)}</b> = <b>${iStar.toFixed(2)}%</b><br><span class="f-note">π ${st.pi === 'core' ? 'core PCE' : 'PCE'}, ${fmtT(lp.t)} · Ỹ output gap vs. CBO potential, ${qLbl(GAP_LAST_T)} · intercept = r̄ − 1%</span>`;
     if (redraw) ch.setData(1, hist()); else ch.draw(true);
   }
   const tyR = $('#tyR');
   tyR.value = st.r;
   tyR.addEventListener('input', e => { st.r = +e.target.value; update(true); });
   $('#tyRset').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; st.r = +b.dataset.v; tyR.value = st.r; update(true); });
-  $('#tyRho').addEventListener('input', e => { st.rho = +e.target.value; update(false); });
   segBind($('#tyPi'), v => { st.pi = v; update(true); });
-  segBind($('#tyRule'), v => { st.n = +v; update(true); });
   update(false);
   tableOverlay(sc.querySelector('.chart-wrap'), () => {
     const r = hist(), rows = [];
