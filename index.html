@@ -408,6 +408,8 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .calc .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; font-size: .86em; color: var(--ink-2); }
 .calc .row output { font-family: var(--mono); font-size: .95em; color: var(--ink); }
 .calc .controls { margin-top: 12px; }
+.calc .seg.sm { margin-top: 2px; }
+.seg.sm button { font-size: .78em; padding: 4px 11px; }
 .formula { font-family: var(--mono); font-size: .8em !important; line-height: 1.8; overflow-wrap: anywhere; }
 .formula b { color: var(--ink); font-weight: 500; }
 .small-multiples { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px clamp(16px, 2vw, 28px); }
@@ -789,7 +791,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 <!-- ===================== 08 TAYLOR RULE ===================== -->
 <section class="scene stage" id="taylor" data-n="08" data-label="Taylor rule" hidden>
   <div class="stage-top">
-    <h2 class="headline"><span class="chap">08</span>A Taylor rule points higher</h2>
+    <h2 class="headline"><span class="chap">08</span>The Taylor rule points higher</h2>
     <div class="legend"><span><i class="lk k-teal"></i>Fed funds target, midpoint</span><span><i class="lk k-coral"></i>Rule prescription</span><span><i class="sw k-gap"></i>Gap</span></div>
   </div>
   <div class="ty-grid">
@@ -801,15 +803,14 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
     <aside class="ty-panel" aria-label="Taylor rule assumptions">
       <div class="ty-ro" aria-live="polite">
         <span class="ro-lbl" id="tyLbl">Taylor (1993) rule, today</span>
-        <span class="ro-big" id="tyBig">4.98%</span>
-        <span class="ro-line" id="tyGap"><b>+111 bp</b> vs. today's 3.875%</span>
-        <span class="ro-line" id="tySmooth"><b>4.04%</b> moving gradually</span>
+        <span class="ro-big" id="tyBig">6.64%</span>
+        <span class="ro-line" id="tyGap"><b>+277 bp</b> vs. today's 3.875%</span>
+        <span class="ro-line" id="tySmooth"><b>4.29%</b> moving gradually</span>
       </div>
       <div class="calc">
-        <div class="row"><label for="tyR">Neutral real rate, r*</label><output id="tyRv" for="tyR">1.2%</output></div>
-        <input type="range" id="tyR" min="0" max="2.5" step="0.1" value="1.2">
-        <div class="row"><label for="tyU">Natural unemployment, u*</label><output id="tyUv" for="tyU">4.2%</output></div>
-        <input type="range" id="tyU" min="3.5" max="5" step="0.1" value="4.2">
+        <div class="row"><label for="tyR">Neutral real rate, r̄</label><output id="tyRv" for="tyR">2.0%</output></div>
+        <input type="range" id="tyR" min="0" max="2.5" step="0.1" value="2">
+        <div class="seg sm" id="tyRset" role="group" aria-label="Neutral real rate preset"><button type="button" data-v="2" aria-pressed="true">2% · Taylor</button><button type="button" data-v="1.2" aria-pressed="false">1.2% · FOMC</button></div>
         <div class="row"><label for="tyRho">Gradualism, ρ</label><output id="tyRhov" for="tyRho">0.85</output></div>
         <input type="range" id="tyRho" min="0" max="0.95" step="0.05" value="0.85">
         <div class="controls">
@@ -863,7 +864,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <li>Year over year is the 12-month percent change in a price index; month over month is the 1-month change.</li>
         <li>October 2025 household-survey data were not collected during the federal government shutdown, so that month is blank.</li>
         <li>Markets (05): 10-year breakeven = nominal − real (TIPS) yield; stocks rebased to Oct 28 = 100; ICE BofA option-adjusted spreads in basis points.</li>
-        <li>Taylor rule (08): i = r* + π + 0.5(π − 2) + w × 2(u* − u), with w = 0.5 (Taylor 1993) or 1.0 (balanced approach); the factor 2 converts the unemployment gap to an output gap (Okun's law). Defaults use the FOMC's September longer-run medians: fed funds 3.2% (so r* = 1.2) and unemployment 4.2%. Gradual: ρ × today's midpoint + (1 − ρ) × rule.</li>
+        <li>Taylor rule (08): i = r̄ + π + 0.5(π − 2) + n̄Ỹ = (r̄ − 1%) + 1.5π + n̄Ỹ. With Taylor's (1993) r̄ = π̄ = 2% and n̄ = 0.5 this is i = 1% + 1.5π + 0.5Ỹ; n̄ = 1.0 gives the balanced-approach rule. Ỹ is the output gap, 100 × (real GDP ÷ CBO real potential GDP − 1); each quarter's gap applies to its three months, and the latest inflation and output gap carry forward to the current month. The FOMC option sets r̄ = 1.2% (September longer-run fed funds median of 3.2%, minus 2%). Gradual: ρ × today's midpoint + (1 − ρ) × rule.</li>
         <li>Projections (09): FOMC September medians; fed funds at year-end. December's step on the rate charts is our proposal (or the pause alternative), placed at the December meeting.</li>
       </ul>
     </article>
@@ -876,14 +877,15 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
         <tbody>
           <tr><td><code>DFEDTARL</code>, <code>DFEDTARU</code>, <code>DFEDTAR</code></td><td>Federal funds target range (target rate before December 2008)</td><td>Cover, 01, 02, 08, 09</td><td>Nov 23, 2026</td></tr>
           <tr><td><code>PCEPI</code>, <code>PCEPILFE</code></td><td>PCE price index, total and excluding food and energy</td><td>02, 06, 08, 09</td><td>Sep 2026</td></tr>
-          <tr><td><code>UNRATE</code>, <code>CIVPART</code></td><td>Unemployment rate, labor force participation rate</td><td>02, 04, 08, 09</td><td>Oct 2026</td></tr>
+          <tr><td><code>UNRATE</code>, <code>CIVPART</code></td><td>Unemployment rate, labor force participation rate</td><td>02, 04, 09</td><td>Oct 2026</td></tr>
           <tr><td><code>A191RL1Q225SBEA</code>, <code>DPCERY2Q224SBEA</code>, <code>A007RY2Q224SBEA</code>, <code>A014RY2Q224SBEA</code>, <code>A822RY2Q224SBEA</code>, <code>A019RY2Q224SBEA</code></td><td>Real GDP growth and contributions: consumption, fixed investment, inventories, government, net exports</td><td>03</td><td>Q3 2026</td></tr>
+          <tr><td><code>GDPC1</code>, <code>GDPPOT</code></td><td>Real GDP and CBO real potential GDP, for the output gap</td><td>08</td><td>Q3 2026 (Nov 25 estimate); CBO potential of Feb 2026</td></tr>
           <tr><td><code>DGS10</code>, <code>DFII10</code>, <code>DGS2</code></td><td>Treasury yields: 10-year, 10-year real (TIPS), 2-year</td><td>05</td><td>Nov 20, 2026</td></tr>
           <tr><td><code>BAMLC0A0CM</code>, <code>BAMLH0A0HYM2</code></td><td>ICE BofA option-adjusted spreads: investment grade, high yield</td><td>05, 09</td><td>Nov 20, 2026</td></tr>
           <tr><td><code>SP500</code>, <code>NASDAQCOM</code>, <code>VIXCLS</code></td><td>S&amp;P 500, Nasdaq Composite, VIX</td><td>05, 09</td><td>Nov 20, 2026 (Nasdaq Nov 19)</td></tr>
           <tr><td><code>DTWEXBGS</code></td><td>Nominal broad U.S. dollar index</td><td>05</td><td>Nov 20, 2026</td></tr>
           <tr><td><code>DSERRG3M086SBEA</code>, <code>DGDSRG3M086SBEA</code></td><td>PCE price indexes for services and for goods</td><td>06, 09</td><td>Sep 2026</td></tr>
-          <tr><td><code>FEDTARMD</code>, <code>FEDTARMDLR</code>, <code>UNRATEMDLR</code></td><td>FOMC Summary of Economic Projections, medians</td><td>08, 09</td><td>Sep 16, 2026</td></tr>
+          <tr><td><code>FEDTARMD</code>, <code>FEDTARMDLR</code>, <code>UNRATEMDLR</code></td><td>FOMC Summary of Economic Projections, medians</td><td>02, 08, 09</td><td>Sep 16, 2026</td></tr>
           <tr><td><code>PAYEMS</code>, <code>PCEC96</code></td><td>Nonfarm payrolls, real personal consumption expenditures</td><td>09</td><td>Oct / Sep 2026</td></tr>
         </tbody>
       </table>
@@ -1073,6 +1075,19 @@ function wdTicks(t0, t1, pw) {   // first trading day of each month, thinned to 
 const SEP = { years: [2026, 2027, 2028, 2029], ff: [4.1, 4.1, 3.9, 3.6], ffLR: 3.2, un: [4.1, 4.1, 4.1, 4.1], unLR: 4.2, pce: [3.7, 2.3, 2.1, 2.0], core: [3.4, 2.5, 2.2, 2.0], gdp: [2.3, 2.4, 2.2, 2.1], gdpLR: 2.0 };
 // Real GDP growth, % SAAR (FRED A191RL1Q225SBEA), placed at each quarter's last month
 const GDPQ = [[M(2024, 6), 3.6], [M(2024, 9), 3.2], [M(2024, 12), 2.4], [M(2025, 3), 0.1], [M(2025, 6), 4.0], [M(2025, 9), 3.9], [M(2025, 12), 0.2], [M(2026, 3), 2.5], [M(2026, 6), 2.2], [M(2026, 9), 3.4]];
+/* ---- Output gap for the Taylor rule: real GDP (FRED GDPC1, BEA estimate of Nov 25 2026) against CBO real potential
+   GDP (FRED GDPPOT, Feb 2026), quarterly from 2020 Q1, billions of chained 2017 dollars. Gap = 100 × (GDP / potential − 1).
+   To refresh, append the newest quarter to both strings. ---- */
+const GAP_RAW = {
+  gdp: '20709.212,19077.992,20558.879,20791.917,21106.619,21474.077,21641.672,22001.640,21945.682,21976.292,22124.384,22272.546,22456.938,22577.556,22828.796,23033.250,23115.975,23320.074,23501.760,23641.759,23650.213,23884.563,24112.966,24125.479,24274.383,24408.011,24665.201',
+  pot: '20825.890,20925.856,21020.539,21116.617,21216.865,21322.289,21435.306,21554.021,21678.724,21808.975,21944.709,22084.803,22229.482,22377.868,22527.571,22678.157,22828.945,22979.033,23126.896,23271.542,23414.656,23548.518,23680.152,23811.224,23945.138,24070.939,24200.445'
+};
+const GAP_Q0 = M(2020, 1);
+const GAPQ = (() => { const g = GAP_RAW.gdp.split(',').map(Number), p = GAP_RAW.pot.split(',').map(Number); return g.map((v, i) => 100 * (v / p[i] - 1)); })();
+const GAP_LAST_T = GAP_Q0 + GAPQ.length * 3 - 1;      // last month of the latest quarter
+// a quarter's gap applies to its three months; after the latest quarter the latest gap is carried forward
+const gapAt = t => { const q = Math.floor((t - GAP_Q0) / 3); return q < 0 ? null : GAPQ[Math.min(q, GAPQ.length - 1)]; };
+const qLbl = t => 'Q' + (Math.floor((t % 12) / 3) + 1) + ' ' + Math.floor(t / 12);
 
 /* ================= formatting ================= */
 const fx = (v, d = 1) => (Math.abs(v) < 0.5 * Math.pow(10, -d) ? 0 : v).toFixed(d);
@@ -2060,43 +2075,59 @@ function initAI(sc) {
 }
 
 function initTaylor(sc) {
-  const st = { r: +(SEP.ffLR - 2).toFixed(1), u: SEP.unLR, rho: 0.85, pi: 'core', w: 0.5 };
+  // Taylor (1993): i = r̄ + π + 0.5(π − π̄) + n̄·Ỹ with π̄ = 2%, i.e. i = (r̄ − 1%) + 1.5π + n̄·Ỹ.
+  // With r̄ = 2% and n̄ = 0.5 that is i = 1% + 1.5π + 0.5Ỹ. Ỹ is the output gap against CBO potential GDP.
+  const rTaylor = 2, rFOMC = +(SEP.ffLR - 2).toFixed(1);
+  const st = { r: rTaylor, rho: 0.85, pi: 'core', n: 0.5 };
   const curMid = (CUR.lo + CUR.hi) / 2;
   const piS = () => st.pi === 'core' ? S.coreY : S.pceY;
-  const rule = (pi, u) => st.r + pi + 0.5 * (pi - 2) + st.w * 2 * (st.u - u);
+  const rule = (pi, y) => (st.r - 1) + 1.5 * pi + st.n * y;
   const t0 = M(2021, 1), tFF = M(2026, 11);
-  // monthly prescription; after the last inflation print, the latest inflation is carried forward
-  const hist = () => { const s = piS(), lp = lastPt(s), tE = Math.max(lp.t, lastPt(S.unrate).t), out = []; for (let t = t0; t <= tE; t++) { const p = t > lp.t ? lp.v : at(s, t), u = at(S.unrate, t); out.push({ t, v: p == null || u == null ? null : rule(p, u) }); } return out; };
+  // monthly inputs through the current month; the latest inflation print and output gap are carried forward
+  const inputs = t => { const s = piS(), lp = lastPt(s); return { p: t > lp.t ? lp.v : at(s, t), y: gapAt(t) }; };
+  const hist = () => { const out = []; for (let t = t0; t <= tFF; t++) { const { p, y } = inputs(t); out.push({ t, v: p == null || y == null ? null : rule(p, y) }); } return out; };
   const ff = []; for (let t = t0; t <= tFF; t++) { const f = ffAt((t + 0.5) / 12); ff.push({ t, v: (f.lo + f.hi) / 2 }); }
+  const bp = x => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + ' bp';
+  const sg = (v, d) => (v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const k = v => String(+v.toFixed(2)).replace('-', '−');          // 1 → "1", 0.2 → "0.2"
   let iStarNow = 0;
   const ch = reg('taylor', LineChart($('#tyChart'), {
     series: [{ name: 'Fed funds target, midpoint', short: 'Fed funds', cls: 'teal', role: 'primary', data: ff }, { name: 'Rule prescription', short: 'Rule', cls: 'coral', role: 'primary', data: hist() }],
-    win: [t0, tFF], fmt: v => v.toFixed(2) + '%', endLabels: true, endNames: true, endPad: 116, zero: true, notes: SHUTDOWN,
+    win: [t0, tFF], fmt: v => v.toFixed(2) + '%', endLabels: true, endNames: true, endPad: 116, zero: true,
     between: { a: 1, b: 0 },
-    brackets: () => [{ t: lastPt(S.unrate).t, v0: curMid, v1: iStarNow, text: bp(iStarNow - curMid), sub: 'rule vs. today' }],
-    aria: 'Taylor-rule prescription compared with the federal funds target midpoint, monthly since 2021, with the gap between them shaded.' }));
-  const bp = x => (x >= 0 ? '+' : '−') + Math.abs(Math.round(x * 100)) + ' bp';
+    tipExtra: t => { const y = gapAt(t); return y == null ? null : { value: sg(y, 1) + '%', label: 'output gap, ' + qLbl(Math.min(t, GAP_LAST_T)) }; },
+    brackets: () => [{ t: tFF, v0: curMid, v1: iStarNow, text: bp(iStarNow - curMid), sub: 'rule vs. today' }],
+    aria: 'Taylor-rule prescription, i = 1% + 1.5 times inflation + 0.5 times the output gap, compared with the federal funds target midpoint, monthly since 2021, with the gap between them shaded.' }));
+  const rSet = $$('#tyRset button');
+  rSet[0].dataset.v = String(rTaylor); rSet[1].dataset.v = String(rFOMC); rSet[1].textContent = rFOMC.toFixed(1) + '% · FOMC';
   function update(redraw) {
-    const lp = lastPt(piS()), pi = lp.v, ul = lastPt(S.unrate), u = ul.v;
-    const iStar = rule(pi, u), smooth = st.rho * curMid + (1 - st.rho) * iStar, move = smooth - curMid, steps = Math.round(move / 0.25);
+    const lp = lastPt(piS()), pi = lp.v, y = gapAt(tFF);
+    const iStar = rule(pi, y), smooth = st.rho * curMid + (1 - st.rho) * iStar, move = smooth - curMid, steps = Math.round(move / 0.25);
     iStarNow = iStar;
-    $('#tyRv').textContent = st.r.toFixed(1) + '%'; $('#tyUv').textContent = st.u.toFixed(1) + '%'; $('#tyRhov').textContent = st.rho.toFixed(2);
-    $('#tyLbl').textContent = (st.w === 0.5 ? 'Taylor (1993) rule' : 'Balanced-approach rule') + ', today';
+    $('#tyRv').textContent = st.r.toFixed(1) + '%'; $('#tyRhov').textContent = st.rho.toFixed(2);
+    rSet.forEach(b => b.setAttribute('aria-pressed', String(Math.abs(+b.dataset.v - st.r) < 1e-9)));
+    $('#tyLbl').textContent = (st.n === 0.5 ? 'Taylor (1993) rule' : 'Balanced-approach rule') + ', today';
     $('#tyBig').textContent = iStar.toFixed(2) + '%';
     const g = $('#tyGap'); g.replaceChildren(); H_('b', null, bp(iStar - curMid), g); g.append(" vs. today's 3.875%");
     const stepTxt = steps === 0 ? 'no change' : steps === 1 ? 'one 25 bp hike' : steps > 1 ? steps + ' hikes' : steps === -1 ? 'one 25 bp cut' : (-steps) + ' cuts';
     const sm = $('#tySmooth'); sm.replaceChildren(); H_('b', null, smooth.toFixed(2) + '%', sm); sm.append(' moving gradually ≈ ' + stepTxt);
-    const f2 = v => v.toFixed(2);
-    $('#tyFormula').innerHTML = `i = r* + π + 0.5(π − 2) + ${st.w.toFixed(1)} × 2(u* − u)<br>= <b>${st.r.toFixed(1)}</b> + <b>${f2(pi)}</b> + 0.5(${f2(pi - 2)}) + ${st.w.toFixed(1)} × 2(<b>${f2(st.u - u)}</b>) = <b>${f2(iStar)}%</b><br><span class="f-note">π ${st.pi === 'core' ? 'core PCE' : 'PCE'} ${fmtT(lp.t)} · u ${fmtT(ul.t)}</span>`;
+    const c0 = st.r - 1;   // intercept: r̄ − 0.5 × π̄
+    $('#tyFormula').innerHTML = `i = ${k(c0)}% + 1.5π + ${k(st.n)}Ỹ<br>= <b>${k(c0)}</b> + 1.5 × <b>${pi.toFixed(2)}</b> + ${k(st.n)} × <b>${sg(y, 2)}</b> = <b>${iStar.toFixed(2)}%</b><br><span class="f-note">π ${st.pi === 'core' ? 'core PCE' : 'PCE'}, ${fmtT(lp.t)} · Ỹ output gap vs. CBO potential, ${qLbl(GAP_LAST_T)} · intercept = r̄ − 1%</span>`;
     if (redraw) ch.setData(1, hist()); else ch.draw(true);
   }
-  $('#tyR').addEventListener('input', e => { st.r = +e.target.value; update(true); });
-  $('#tyU').addEventListener('input', e => { st.u = +e.target.value; update(true); });
+  const tyR = $('#tyR');
+  tyR.value = st.r;
+  tyR.addEventListener('input', e => { st.r = +e.target.value; update(true); });
+  $('#tyRset').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; st.r = +b.dataset.v; tyR.value = st.r; update(true); });
   $('#tyRho').addEventListener('input', e => { st.rho = +e.target.value; update(false); });
   segBind($('#tyPi'), v => { st.pi = v; update(true); });
-  segBind($('#tyRule'), v => { st.w = +v; update(true); });
+  segBind($('#tyRule'), v => { st.n = +v; update(true); });
   update(false);
-  tableOverlay(sc.querySelector('.chart-wrap'), () => { const r = hist(), rows = []; for (let t = tFF; t >= t0; t--) { const a = ff[t - t0] && ff[t - t0].v, b = r[t - t0] ? r[t - t0].v : null; rows.push([fmtT(t), a == null ? '—' : a.toFixed(3) + '%', b == null ? '—' : b.toFixed(2) + '%']); } return { cols: ['Month', 'Fed funds midpoint', 'Rule'], rows }; });
+  tableOverlay(sc.querySelector('.chart-wrap'), () => {
+    const r = hist(), rows = [];
+    for (let t = tFF; t >= t0; t--) { const i = t - t0, { p, y } = inputs(t), a = ff[i] && ff[i].v, b = r[i] ? r[i].v : null; rows.push([fmtT(t), a == null ? '—' : a.toFixed(3) + '%', p == null ? '—' : p.toFixed(2) + '%', y == null ? '—' : sg(y, 2) + '%', b == null ? '—' : b.toFixed(2) + '%']); }
+    return { cols: ['Month', 'Fed funds midpoint', st.pi === 'core' ? 'Core PCE' : 'PCE', 'Output gap', 'Rule'], rows };
+  });
 }
 
 function initClosing(sc) {
